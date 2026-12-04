@@ -19,17 +19,16 @@
 :root{
   --graphite:#141c1e;--forest:#25322e;--paper:#f5f4f0;--ink:#25282a;--muted:#616665;--red:#ba282e;--red-hi:#cf3138;--green:#4fc27a;
   --page:#0d1314;--face-back:var(--forest);--on-back:#fff;--on-back-2:#c8d3cd;--back-line:rgba(255,255,255,.14);--back-fill:rgba(255,255,255,.07);
-  --glass:rgba(16,24,24,.74);--glass-line:rgba(255,255,255,.16);--on-glass:#fff;--on-glass-2:rgba(255,255,255,.76);--glass-rule:rgba(255,255,255,.18);--glass-fill:rgba(255,255,255,.08);
-  --scrim:rgba(6,10,10,.38);--focus:#ffd0d2;
+  --glass:rgba(14,23,22,.62);--glass-line:rgba(255,255,255,.22);--on-glass:#fff;--on-glass-2:rgba(255,255,255,.92);--glass-rule:rgba(255,255,255,.18);--glass-fill:rgba(255,255,255,.08);
+  --scrim:rgba(6,10,10,.26);--focus:#ffd0d2;
   --ease:cubic-bezier(.16,1,.3,1);--flip:720ms;--sheet:420ms;
 }
 :root[data-theme="light"]{
-  --page:#e4e5e0;--face-back:var(--paper);--on-back:var(--ink);--on-back-2:#4f5553;--back-line:#d6d8d2;--back-fill:#fff;
-  --glass:rgba(247,246,242,.86);--glass-line:rgba(255,255,255,.9);--on-glass:var(--ink);--on-glass-2:#4f5553;--glass-rule:#bfc3bc;--glass-fill:rgba(255,255,255,.7);
-  --scrim:rgba(30,34,34,.22);--focus:var(--red);
+  --page:#dbe2e8;--face-back:#edf1f5;--on-back:#212a33;--on-back-2:#46535f;--back-line:#c4ced8;--back-fill:#f7f9fb;
+  --glass:rgba(235,241,247,.76);--glass-line:rgba(255,255,255,.85);--on-glass:#212a33;--on-glass-2:#3c4956;--glass-rule:#afbdca;--glass-fill:rgba(245,249,253,.58);
+  --scrim:rgba(24,36,48,.2);--focus:var(--red);
 }
 :root[data-motion="off"]{--flip:0ms;--sheet:0ms}
-@media (prefers-reduced-motion:reduce){:root:not([data-motion="on"]){--flip:0ms;--sheet:0ms}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--page);color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
@@ -53,12 +52,39 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 
 /* front */
 .front{color:#fff;background:#1a0d0e}
-.cover{position:absolute;inset:0;background-size:cover;background-position:var(--pos,60% center);transform:scaleX(var(--mirror,1))}
+.cover{position:absolute;inset:0;background-size:cover;background-position:var(--pos,60% center);transform:scaleX(var(--mirror,1));overflow:hidden}
+.cover::after{
+  content:"";
+  position:absolute;
+  inset:-16% auto -13% -26%;
+  width:16%;
+  background:linear-gradient(90deg,transparent,rgba(238,246,247,.09) 42%,rgba(255,250,236,.24) 53%,rgba(222,239,243,.07) 66%,transparent);
+  -webkit-mask-image:linear-gradient(#000 20%,#000 60%,transparent 83%);
+  mask-image:linear-gradient(#000 20%,#000 60%,transparent 83%);
+  mix-blend-mode:screen;
+  opacity:0;
+  pointer-events:none;
+}
+:root[data-motion="on"] .cover::after{animation:cover-glint 10s infinite}
+:root[data-page-hidden] .cover::after,
+.card.flipped .cover::after{animation-play-state:paused}
+:root:has(dialog.sheet[open]) .cover::after{animation-play-state:paused}
+@keyframes cover-glint{
+  0%,11%{transform:translateX(0) rotate(24deg);opacity:0}
+  17%{opacity:.82}
+  33%{opacity:.6}
+  42%,100%{transform:translateX(835%) rotate(24deg);opacity:0}
+}
 .front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,18,19,.5) 0%,rgba(11,18,19,.12) 16%,rgba(11,18,19,0) 24%,rgba(11,18,19,.18) 36%,rgba(11,18,19,.88) 66%,rgba(11,18,19,.97) 100%);pointer-events:none}
 .front>*:not(.cover){position:relative;z-index:1}
-.top{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 0}
-.logo{display:block;width:112px;height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-.langs{display:flex;gap:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:20px 20px 0}
+.brand-plate{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;padding:9px 11px;
+  background:rgba(244,248,252,.95);border-radius:12px;box-shadow:0 5px 15px rgba(4,13,24,.14)
+}
+.logo{display:block;width:clamp(112px,32vw,128px);height:auto}
+.back .logo{width:112px}
+.langs{display:flex;gap:2px;flex:none}
 .langs button{font-size:14px;padding:8px 7px;min-width:44px;min-height:44px;color:rgba(255,255,255,.72);border-radius:8px}
 .langs button[aria-pressed="true"]{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
 .chip{align-self:flex-end;margin:10px 20px 0;min-height:44px;display:flex;gap:8px;align-items:center;font-size:14px;background:rgba(11,18,19,.66);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:9px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -83,9 +109,8 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .back{background:var(--face-back);color:var(--on-back);padding:18px 20px 18px;gap:14px;overflow-y:auto}
 .back .top{padding:0}
 .round{width:44px;height:44px;border-radius:50%;background:var(--back-fill);border:1px solid var(--back-line);display:grid;place-items:center}
-.status{align-self:flex-start;display:flex;gap:8px;align-items:center;background:rgba(79,194,122,.14);color:var(--on-back);border-radius:20px;padding:6px 12px 6px 10px;font-size:13px}
-.status .dot{margin:0}
-.status.is-closed{background:rgba(217,164,65,.16)}
+.status{align-self:flex-start;display:flex;gap:8px;align-items:center;background:var(--back-fill);color:var(--on-back);border-radius:999px;padding:7px 12px;font-size:13px}
+.status .dot{margin:0;box-shadow:none}
 .kick{font-size:14px;color:var(--on-back-2)}
 .bigphone{display:block;font-size:clamp(30px,9.4vw,36px);font-weight:500;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn-red{background:var(--red);color:#fff;border-radius:14px;padding:15px;display:flex;gap:10px;justify-content:center;align-items:center;font-size:17px;font-weight:600;transition:background .2s}
@@ -93,7 +118,14 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tile{border:1px solid var(--back-line);background:var(--back-fill);border-radius:12px;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;text-align:center;transition:background .2s}
 a.tile:hover,button.tile:not([aria-disabled]):hover{background:rgba(255,255,255,.13)}
-:root[data-theme="light"] a.tile:hover{background:#f0efea}
+:root[data-theme="light"] .tile:hover{background:#e5edf5}
+:root[data-theme="light"] .cta:hover{background:#e9eff5}
+.brand-icon{width:22px;height:22px;flex:none;fill:currentColor}
+.brand-viber{color:#7360f2}
+.brand-whatsapp{color:#25d366}
+.brand-telegram{color:#26a5e4}
+.brand-instagram{color:#e4405f}
+.brand-facebook{color:#0866ff}
 .tile small{font-size:11px;color:var(--on-back-2);margin-top:-3px}
 .tile[aria-disabled="true"]{opacity:.62}
 .rows{display:grid}
@@ -105,12 +137,12 @@ a.tile:hover,button.tile:not([aria-disabled]):hover{background:rgba(255,255,255,
 :root[data-theme="light"] .btn-white{background:var(--ink);color:#fff}
 
 /* sheets */
-dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(100vw,430px);max-width:none;max-height:min(90svh,820px);border:0;background:transparent;color:var(--on-glass);padding:0 12px max(12px,env(safe-area-inset-bottom));overflow:visible}
-dialog.sheet::backdrop{background:var(--scrim);backdrop-filter:blur(16px) saturate(.9);-webkit-backdrop-filter:blur(16px) saturate(.9);opacity:0;transition:opacity var(--sheet) var(--ease)}
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(calc(100% - 44px),374px);max-width:none;max-height:min(90svh,820px);border:0;background:transparent;color:var(--on-glass);padding:0 0 max(12px,env(safe-area-inset-bottom));overflow:visible}
+dialog.sheet::backdrop{background:var(--scrim);backdrop-filter:blur(7px) saturate(.94);-webkit-backdrop-filter:blur(7px) saturate(.94);opacity:0;transition:opacity var(--sheet) var(--ease)}
 dialog.sheet[open].in::backdrop{opacity:1}
-.panel{position:relative;background:var(--glass);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border:1px solid var(--glass-line);border-radius:28px;padding:24px 22px 20px;max-height:calc(min(90svh,820px) - 12px);overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,.28);transform:translateY(105%);transition:transform var(--sheet) var(--ease)}
+.panel{position:relative;background:var(--glass);backdrop-filter:blur(12px) saturate(1.06);-webkit-backdrop-filter:blur(12px) saturate(1.06);border:1px solid var(--glass-line);border-radius:28px;padding:24px 22px 20px;max-height:calc(min(90svh,820px) - 12px);overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,.28);transform:translateY(105%);transition:transform var(--sheet) var(--ease)}
 dialog.sheet.in .panel{transform:none}
-.panel h2{font-size:30px;font-weight:500;letter-spacing:-.025em;line-height:1.08;padding-right:44px;text-wrap:balance}
+.panel h2{font-size:clamp(24px,7vw,30px);font-weight:500;letter-spacing:-.025em;line-height:1.08;padding-right:44px;text-wrap:balance}
 .x{position:absolute;right:14px;top:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 .x:hover{background:var(--glass-fill)}
 .sub{color:var(--on-glass-2);font-size:15px;margin:10px 0 4px;line-height:1.45}
@@ -148,32 +180,43 @@ dialog.sheet.in .panel{transform:none}
 /* Visibility is explicit. WebKit need not composite two opposed faces. */
 .card,.card.flipped,.face,.back{transform:none;transition:none}
 .card{transform-style:flat}
-.face{visibility:hidden;backface-visibility:visible}
+.face{visibility:hidden;backface-visibility:visible;cursor:pointer}
 .card:not(.flipped) .front,.card.flipped .back,.face.leaving{visibility:visible}
 .face.leaving{pointer-events:none}
 .face{border-radius:24px}
 .stage{height:clamp(625px,100svh,900px);padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
-.front-status{align-self:flex-start;font-size:13px;background:#14201eee;text-align:left}
+.front-status{
+  align-self:flex-start;min-height:44px;padding:8px 14px;border:0;border-radius:999px;
+  background:rgba(10,22,31,.47);font-size:13px;text-align:left;color:#fff;
+  backdrop-filter:blur(14px) saturate(1.06);-webkit-backdrop-filter:blur(14px) saturate(1.06)
+}
+.front-status:hover{background:rgba(10,22,31,.6)}
 .front-status .dot{margin:0;box-shadow:none}
+.face-hint{
+  display:inline-flex;align-items:center;gap:7px;min-height:44px;text-align:left;
+  color:rgba(255,255,255,.88);font-size:13px;text-decoration:underline;text-underline-offset:4px
+}
+.face-hint svg{width:15px;height:15px}
 .ident{padding-top:10px}
 .cover-call{margin:18px 20px 0;min-height:52px;padding:10px 12px;font-size:16px;gap:8px;text-align:center;flex-wrap:wrap}
 .cover-call b{font-weight:600;white-space:nowrap}
 .cta{margin-top:8px;padding-block:12px;min-height:51px;font-size:16px}
-.bar{margin-top:12px;grid-template-columns:repeat(4,minmax(44px,1fr));padding-bottom:10px}
+.bar{margin-top:12px;grid-template-columns:repeat(3,minmax(44px,1fr));padding-bottom:10px}
 .bar button{font-size:12px;padding:5px 1px;display:grid;justify-items:center;gap:1px}
 .bar svg{width:16px;height:16px}
 .btn-white{margin-top:0}
-.channels summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--on-back-2)}
-.channels summary::before{content:'+';margin-right:9px}
-.channels[open] summary::before{content:'−'}
-.channels .tiles{margin-top:6px}
+.back .tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.back .tile{grid-column:span 2;min-width:0;min-height:58px}
+.back .tile:nth-child(4):nth-last-child(2){grid-column:2/span 2}
 .switch{min-height:44px}
 .qr{width:min(212px,100%);height:auto;aspect-ratio:1}
 .bigphone{font-size:clamp(25px,8.4vw,36px)}
 @media(max-width:350px){
   .stage{padding-inline:8px}
   .top{padding-inline:14px}
-  .logo{width:92px}
+  .brand-plate{padding:7px 8px}
+  .front .logo{width:clamp(80px,calc(100vw - 204px),110px)}
+  .back .logo{width:104px}
   .front-status{margin-inline:14px}
   .cover-call,.cta,.bar{margin-inline:14px}
   .ident{padding-inline:16px}
@@ -181,8 +224,13 @@ dialog.sheet.in .panel{transform:none}
   .back{padding:14px}
   .panel{padding-inline:16px}
 }
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:0ms!important;transition-duration:0ms!important;scroll-behavior:auto!important}
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after,
+:root[data-motion="off"] dialog::backdrop {
+  animation-duration:0ms!important;
+  transition-duration:0ms!important;
+  scroll-behavior:auto!important;
 }
 </style>
 </head>
@@ -254,8 +302,8 @@ ru:{
   referral:'Есть направление в MMC', referralSub:'Согласовать бесплатный осмотр', messages:'Мессенджеры и соцсети', extra:'Другой канал', pending:'уточняется', liveOnly:'QR и отправка ссылки станут доступны по публичному адресу визитки.', copyFail:'Не удалось скопировать. Выделите ссылку или адрес вручную.', routesShort:'Маршрут',
   roleGeneral:'Кузовной центр · Кишинёв · с 2001 года',
   promise:'Осмотр бесплатный · перезвоним за 20 минут в рабочее время',
-  flipHint:'Коснитесь — контакты и часы',
-  book:'Записаться на осмотр',call:'Позвонить',contact:'Связаться',qr:'QR',more:'Ещё',
+  flipHint:'Контакты на обороте',
+  book:'Записаться на осмотр',call:'Позвонить',qr:'QR-код',more:'Ещё',
   dirs:{accident:['После ДТП','со страховой или за свой счёт'],pdr:['Вмятина без покраски','PDR · Игорь'],paint:['Покраска','подбор цвета, Sikkens'],body:['Рихтовка и сварка','стапель Autorobot'],bumpers:['Ремонт бамперов','пайка и покраска пластика'],detailing:['Детейлинг','полировка, керамика, защита']},
   dirCta:{accident:'Что делать после ДТП',pdr:'Оценить вмятину по фото',paint:'Записаться на покраску',body:'Записаться на рихтовку',bumpers:'Записаться на ремонт бампера',detailing:'Записаться на детейлинг'},
   bookTitle:'Записаться на осмотр',bookSub:'Что случилось с машиной? Выберите — откроем нужную запись.',
@@ -277,8 +325,8 @@ ro:{
   referral:'Aveți trimitere la MMC', referralSub:'Stabiliți o inspecție gratuită', messages:'Mesagerie și rețele sociale', extra:'Alt canal', pending:'în curs de confirmare', liveOnly:'Codul QR și distribuirea vor fi disponibile la adresa publică a cărții.', copyFail:'Copierea a eșuat. Selectați manual linkul sau adresa.', routesShort:'Traseu',
   roleGeneral:'Service de caroserie · Chișinău · din 2001',
   promise:'Inspecție gratuită · vă sunăm în 20 de minute în orele de lucru',
-  flipHint:'Atingeți — contacte și program',
-  book:'Programare la inspecție',call:'Sunați',contact:'Contact',qr:'QR',more:'Mai mult',
+  flipHint:'Contacte pe verso',
+  book:'Programare la inspecție',call:'Sunați',qr:'Cod QR',more:'Mai mult',
   dirs:{accident:['După accident','prin asigurare sau pe cont propriu'],pdr:['Îndoitură fără vopsire','PDR · Igor'],paint:['Vopsire','potrivirea culorii, Sikkens'],body:['Tinichigerie și sudură','standul Autorobot'],bumpers:['Reparații de bare','lipire și vopsire plastic'],detailing:['Detailing','polish, ceramică, protecție']},
   dirCta:{accident:'Ce faceți după accident',pdr:'Evaluați îndoitura după poze',paint:'Programare la vopsire',body:'Programare la tinichigerie',bumpers:'Programare reparație bară',detailing:'Programare la detailing'},
   bookTitle:'Programare la inspecție',bookSub:'Ce s-a întâmplat cu mașina? Se deschide programarea în direcția potrivită.',
@@ -300,8 +348,8 @@ en:{
   referral:'Insurance referral to MMC', referralSub:'Arrange a free inspection', messages:'Messaging and social media', extra:'Other channel', pending:'to be confirmed', liveOnly:'QR and sharing will be available at the card’s public address.', copyFail:'Could not copy. Select the link or address manually.', routesShort:'Directions',
   roleGeneral:'Body repair centre · Chișinău · since 2001',
   promise:'Free inspection · we call back within 20 minutes during working hours',
-  flipHint:'Tap for contacts and hours',
-  book:'Book an inspection',call:'Call',contact:'Contact',qr:'QR',more:'More',
+  flipHint:'Contacts on the reverse',
+  book:'Book an inspection',call:'Call',qr:'QR code',more:'More',
   dirs:{accident:['After an accident','through insurance or self-paid'],pdr:['Dent without repainting','PDR · Igor'],paint:['Painting','colour matching, Sikkens'],body:['Body straightening and welding','Autorobot frame machine'],bumpers:['Bumper repair','plastic welding and painting'],detailing:['Detailing','polishing, ceramic, protection']},
   dirCta:{accident:'What to do after an accident',pdr:'Get a dent assessed from photos',paint:'Book painting',body:'Book body straightening',bumpers:'Book bumper repair',detailing:'Book detailing'},
   bookTitle:'Book an inspection',bookSub:'What happened to the car? Pick one and we open the right booking.',
@@ -346,31 +394,34 @@ function openState(){const c=t(),{day,min}=nowInChisinau(),h=CONFIG.hours[day],p
 /* ===== Отрисовка ===== */
 function renderFront(){const c=t(),v=VARIANT[variant],dir=variant==='general'?null:c.dirs[variant];
   $('front').innerHTML=`<div class="cover" role="img" aria-label="${c.coverAlt}" style="background-image:url(assets/${v.cover}.webp);--pos:${v.pos};--mirror:${v.mirror||1}"></div>
-  <div class="top"><img class="logo" src="assets/mmc-logo.png" alt="MMC" width="112" height="46"><div class="langs" role="group" aria-label="${c.language}">${['ru','ro','en'].map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+  <div class="top"><span class="brand-plate"><img class="logo" src="assets/mmc-logo.png" alt="MMC" width="400" height="165"></span><div class="langs" role="group" aria-label="${c.language}">${['ru','ro','en'].map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>
   <button type="button" class="chip front-status" data-sheet="route">${statusLabel()}</button>
   <div class="grow"></div>
-  <div class="ident"><h1 class="name">MMC<br> Auto Center</h1><p class="role">${dir?`${dir[0]} · ${dir[1]}`:c.roleGeneral}</p></div>
+  <div class="ident"><h1 class="name">MMC<br> Auto Center</h1><p class="role">${dir?`${dir[0]} · ${dir[1]}`:c.roleGeneral}</p><button type="button" class="face-hint" data-flip>${ic('flip')}${c.flipHint}</button></div>
   <a class="btn-red cover-call" href="tel:${primaryPhone()}">${ic('phone')}${c.call} <b>${fmtPhone(primaryPhone())}</b></a>
   ${dir?`<a class="cta" href="${siteHref(v.href)}">${c.dirCta[variant]} ${ic('arr')}</a>`:`<button type="button" class="cta" data-sheet="book">${c.book} ${ic('up')}</button>`}
-  <nav class="bar" aria-label="${c.more}"><button type="button" data-flip>${ic('msg')}${c.contact}</button><button type="button" data-sheet="route">${ic('pin')}${c.routesShort}</button><button type="button" data-sheet="qr">${ic('qr')}${c.qr}</button><button type="button" data-sheet="more">${ic('dots')}${c.more}</button></nav>`}
+  <nav class="bar" aria-label="${c.more}"><button type="button" data-share>${ic('share')}${c.share}</button><button type="button" data-sheet="route">${ic('pin')}${c.routesShort}</button><button type="button" data-sheet="more">${ic('dots')}${c.more}</button></nav>`}
 function statusLabel(){const s=openState();return `<span class="dot ${s.open?'':'closed'}"></span>${s.text}`;}
+// Messenger brand shapes from Simple Icons (CC0-1.0).
+const BRAND_PATHS={"viber":"M11.4 0C9.473.028 5.333.344 3.02 2.467 1.302 4.187.696 6.7.633 9.817.57 12.933.488 18.776 6.12 20.36h.003l-.004 2.416s-.037.977.61 1.177c.777.242 1.234-.5 1.98-1.302.407-.44.972-1.084 1.397-1.58 3.85.326 6.812-.416 7.15-.525.776-.252 5.176-.816 5.892-6.657.74-6.02-.36-9.83-2.34-11.546-.596-.55-3.006-2.3-8.375-2.323 0 0-.395-.025-1.037-.017zm.058 1.693c.545-.004.88.017.88.017 4.542.02 6.717 1.388 7.222 1.846 1.675 1.435 2.53 4.868 1.906 9.897v.002c-.604 4.878-4.174 5.184-4.832 5.395-.28.09-2.882.737-6.153.524 0 0-2.436 2.94-3.197 3.704-.12.12-.26.167-.352.144-.13-.033-.166-.188-.165-.414l.02-4.018c-4.762-1.32-4.485-6.292-4.43-8.895.054-2.604.543-4.738 1.996-6.173 1.96-1.773 5.474-2.018 7.11-2.03zm.38 2.602c-.167 0-.303.135-.304.302 0 .167.133.303.3.305 1.624.01 2.946.537 4.028 1.592 1.073 1.046 1.62 2.468 1.633 4.334.002.167.14.3.307.3.166-.002.3-.138.3-.304-.014-1.984-.618-3.596-1.816-4.764-1.19-1.16-2.692-1.753-4.447-1.765zm-3.96.695c-.19-.032-.4.005-.616.117l-.01.002c-.43.247-.816.562-1.146.932-.002.004-.006.004-.008.008-.267.323-.42.638-.46.948-.008.046-.01.093-.007.14 0 .136.022.27.065.4l.013.01c.135.48.473 1.276 1.205 2.604.42.768.903 1.5 1.446 2.186.27.344.56.673.87.984l.132.132c.31.308.64.6.984.87.686.543 1.418 1.027 2.186 1.447 1.328.733 2.126 1.07 2.604 1.206l.01.014c.13.042.265.064.402.063.046.002.092 0 .138-.008.31-.036.627-.19.948-.46.004 0 .003-.002.008-.005.37-.33.683-.72.93-1.148l.003-.01c.225-.432.15-.842-.18-1.12-.004 0-.698-.58-1.037-.83-.36-.255-.73-.492-1.113-.71-.51-.285-1.032-.106-1.248.174l-.447.564c-.23.283-.657.246-.657.246-3.12-.796-3.955-3.955-3.955-3.955s-.037-.426.248-.656l.563-.448c.277-.215.456-.737.17-1.248-.217-.383-.454-.756-.71-1.115-.25-.34-.826-1.033-.83-1.035-.137-.165-.31-.265-.502-.297zm4.49.88c-.158.002-.29.124-.3.282-.01.167.115.312.282.324 1.16.085 2.017.466 2.645 1.15.63.688.93 1.524.906 2.57-.002.168.13.306.3.31.166.003.305-.13.31-.297.025-1.175-.334-2.193-1.067-2.994-.74-.81-1.777-1.253-3.05-1.346h-.024zm.463 1.63c-.16.002-.29.127-.3.287-.008.167.12.31.288.32.523.028.875.175 1.113.422.24.245.388.62.416 1.164.01.167.15.295.318.287.167-.008.295-.15.287-.317-.03-.644-.215-1.178-.58-1.557-.367-.378-.893-.574-1.52-.607h-.018z","whatsapp":"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z","telegram":"M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z","instagram":"M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077","facebook":"M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"};
 function tile(key,label,iconId){
+  const path=BRAND_PATHS[key];
+  const icon=path?`<svg class="brand-icon brand-${key}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`:ic(iconId);
   const value=CONFIG.channels[key];
   const href=value?CHANNEL_URL[key](typeof value==='object'?value.url:value):'';
   const safe=/^(https:\/\/|viber:\/\/)/.test(href);
-  return safe?`<a class="tile" href="${escapeHtml(href)}" target="_blank" rel="noopener">${ic(iconId)}${escapeHtml(typeof value==='object'?value.label:label)}</a>`:`<button type="button" class="tile" data-pending>${ic(iconId)}${label}<small>${t().pending}</small></button>`;
+  return safe?`<a class="tile" href="${escapeHtml(href)}" target="_blank" rel="noopener">${icon}${escapeHtml(typeof value==='object'?value.label:label)}</a>`:`<button type="button" class="tile" data-pending>${icon}${label}<small>${t().pending}</small></button>`;
 }
 function renderBack(){const c=t(),s=openState(),igorFirst=VARIANT[variant].phone==='igor';const main=igorFirst?[c.igorRole,CONFIG.igor]:[c.bookingRole,CONFIG.booking],second=igorFirst?[c.bookingRole,CONFIG.booking]:[c.igorRole,CONFIG.igor];
-  $('backface').innerHTML=`<div class="top"><img class="logo" src="assets/mmc-logo.png" alt="MMC" width="100" height="41" style="width:100px"><button type="button" class="round" data-flip aria-label="${c.back}">${ic('back')}</button></div>
-  ${s.text?`<p class="status ${s.open?'':'is-closed'}"><span class="dot ${s.open?'':'closed'}"></span>${s.text}</p>`:''}
+  $('backface').innerHTML=`<div class="top"><span class="brand-plate"><img class="logo" src="assets/mmc-logo.png" alt="MMC" width="400" height="165"></span><button type="button" class="round" data-flip aria-label="${c.back}">${ic('back')}</button></div>
+  ${s.text?`<p class="status"><span class="dot ${s.open?'':'closed'}"></span>${s.text}</p>`:''}
   <div><p class="kick">${main[0]}</p><a class="bigphone" href="tel:${main[1]}">${fmtPhone(main[1])}</a></div>
   <a class="btn-red" href="tel:${main[1]}">${ic('phone')}${c.call}</a>
+  <div class="tiles" role="group" aria-label="${c.messages}">${tile('viber','Viber')}${tile('whatsapp','WhatsApp')}${tile('telegram','Telegram')}${tile('instagram','Instagram')}${tile('facebook','Facebook')}${CONFIG.channels.extra?tile('extra',c.extra,'msg'):''}</div>
   
   <div class="rows"><button type="button" class="rowlink" data-sheet="route">${ic('pin')}<span class="t">${c.route}<small>${c.routeSub}</small></span>${ic('arr')}</button><a class="rowlink" href="tel:${second[1]}">${ic('phone')}<span class="t">${second[0]}<small>${fmtPhone(second[1])}</small></span>${ic('arr')}</a></div>
   <button type="button" class="btn-white" data-vcard>${ic('user')}${c.save}</button>
-  <details class="channels"><summary>${c.messages}</summary>
-    <div class="tiles">${tile('viber','Viber','viber')}${tile('whatsapp','WhatsApp','msg')}${tile('telegram','Telegram','send')}${tile('instagram','Instagram','cam')}${tile('facebook','Facebook','fb')}${tile('extra',c.extra,'msg')}</div>
-  </details>`}
+`}
 const SHEETS={
   book(){const c=t();const referral=`<a href="${siteHref('index.html?journey=1#request')}"><span>${c.referral}<small>${c.referralSub}</small></span>${ic('arr')}</a>`;return `<h2 id="sheet-title">${c.bookTitle}</h2><p class="sub">${c.bookSub}</p><div class="list">${DIRS.map(d=>`${d==='pdr'?referral:''}<a href="${siteHref(VARIANT[d].href)}"><span>${c.dirs[d][0]}<small>${c.dirs[d][1]}</small></span>${ic('arr')}</a>`).join('')}</div><p class="note">${ic('clock')}${c.freeNote}</p>`},
   route(){const c=t(),[la,lo]=CONFIG.geo,today=nowInChisinau().day,row=today===0?2:today===6?1:0;return `<h2 id="sheet-title">${c.route}</h2><p class="sub">${CONFIG.address}</p><div class="hours">${c.hoursRows.map((r,i)=>`<span class="m ${i===row?'today':''}">${r[0]}</span><span class="m ${i===row?'today':''}">${r[1]}</span>`).join('')}</div><p class="label">${c.openIn}</p><div class="list">
@@ -381,9 +432,9 @@ const SHEETS={
   qr(){const c=t(),url=cardUrl();if(!canShareUrl())return `<h2 id="sheet-title">${c.qrTitle}</h2><p class="sub">${c.liveOnly}</p>`;return `<h2 id="sheet-title">${c.qrTitle}</h2><p class="sub">${c.qrSub}</p><div class="qr" id="qr">${qrSvg(url)||c.qrFail}</div><p class="label" style="margin:4px 0 0">${c.qrLink}</p><div class="field">${escapeHtml(url.replace(/^https?:\/\//,''))}</div><button type="button" class="btn-glass" data-copy="${escapeHtml(url)}">${c.copyLink} ${ic('copy')}</button>`},
   more(){const c=t(),mo=motionOn();return `<h2 id="sheet-title">${c.moreTitle}</h2><p class="label">${c.look}</p><div class="seg" role="group" aria-label="${c.look}"><button type="button" data-theme="dark" aria-pressed="${theme==='dark'}">${c.dark}</button><button type="button" data-theme="light" aria-pressed="${theme==='light'}">${c.light}</button></div>
     <p class="label">${c.language}</p><div class="seg" style="--n:3" role="group" aria-label="${c.language}">${['ru','ro','en'].map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
-    <div class="toggle-row"><span id="motion-label">${c.motion}</span><button type="button" class="switch" role="switch" aria-checked="${mo}" aria-labelledby="motion-label" data-motion>${mo?c.on:c.off}<span class="sw"></span></button></div>
+    <div class="toggle-row"><span id="motion-label">${c.motion}</span><button type="button" class="switch" role="switch" aria-checked="${mo}" aria-labelledby="motion-label" data-motion><span class="motion-value">${mo?c.on:c.off}</span><span class="sw" aria-hidden="true"></span></button></div>
     <p class="brand">${c.brand}<br><span>${c.brandSub}</span><br><span>${c.aiNote}</span></p>
-    <div class="list"><button type="button" data-vcard>${c.save} ${ic('user')}</button><button type="button" data-share>${c.share} ${ic('share')}</button><a href="${siteHref('index.html')}">${c.site} ${ic('globe')}</a><button type="button" data-install aria-expanded="false">${c.homeScreen} ${ic('home')}</button><p class="hint" id="install-hint" hidden>${c.homeHint}</p></div>`}
+    <div class="list"><button type="button" data-sheet="qr">${c.qr} ${ic('qr')}</button><button type="button" data-vcard>${c.save} ${ic('user')}</button><button type="button" data-share>${c.share} ${ic('share')}</button><a href="${siteHref('index.html')}">${c.site} ${ic('globe')}</a><button type="button" data-install aria-expanded="false">${c.homeScreen} ${ic('home')}</button><p class="hint" id="install-hint" hidden>${c.homeHint}</p></div>`}
 };
 
 /* ===== QR ===== */
@@ -451,8 +502,23 @@ function vcard(){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-function motionOn(){return motion!=='off' && !reducedMotion.matches}
-function applyPrefs(){const r=document.documentElement;r.lang=lang;r.dataset.theme=theme;r.dataset.motion=motionOn()?'on':'off';document.querySelector('meta[name=theme-color]').content=theme==='light'?'#e4e5e0':'#141c1e'}
+function motionOn(){
+  if(motion==='on'||motion==='off') return motion==='on';
+  return !reducedMotion.matches;
+}
+function applyPrefs(){
+  const root=document.documentElement;
+  const enabled=motionOn();
+  root.lang=lang;
+  root.dataset.theme=theme;
+  root.dataset.motion=enabled?'on':'off';
+  document.querySelector('meta[name=theme-color]').content=theme==='light'?'#dbe2e8':'#141c1e';
+  const control=$('panel').querySelector('[data-motion]');
+  if(control){
+    control.setAttribute('aria-checked',String(enabled));
+    control.querySelector('.motion-value').textContent=enabled?t().on:t().off;
+  }
+}
 function setFlip(on,focus=true){
   const front=$('front'),back=$('backface');
   const departing=flipped?back:front, arriving=on?back:front;
@@ -463,7 +529,7 @@ function setFlip(on,focus=true){
   $('card').classList.toggle('flipped',on);
   const focusFace=()=>{if(focus&&flipped===on) (on?back.querySelector('.bigphone'):front.querySelector('[data-flip]'))?.focus({preventScroll:true})};
   if(!focus||!motionOn()||departing===arriving){focusFace();return}
-  const angle=on?90:-90;
+  const angle=on?-90:90;
   const timing={duration:360,easing:'cubic-bezier(.16,1,.3,1)'};
   departing.classList.add('leaving');
   departing.animate([{ transform:'perspective(1300px) rotateY(0deg)',opacity:1 },
@@ -474,7 +540,17 @@ function setFlip(on,focus=true){
   coming.finished.then(focusFace).catch(()=>{});
 }
 let closeTimer;
-function openSheet(name,trigger){clearTimeout(closeTimer);lastTrigger=trigger||document.activeElement;const d=$('sheet');$('panel').innerHTML=`<button type="button" class="x" data-close aria-label="${t().close}">${ic('close')}</button>`+SHEETS[name]();d.dataset.name=name;if(!d.open)d.showModal();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));$('panel').scrollTop=0}
+function openSheet(name,trigger){
+  clearTimeout(closeTimer);
+  const dialog=$('sheet'),panel=$('panel');
+  if(!dialog.open) lastTrigger=trigger||document.activeElement;
+  panel.innerHTML=`<button type="button" class="x" data-close aria-label="${t().close}">${ic('close')}</button>`+SHEETS[name]();
+  dialog.dataset.name=name;
+  if(dialog.open) panel.querySelector('[data-close]').focus();
+  else dialog.showModal();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>dialog.classList.add('in')));
+  panel.scrollTop=0;
+}
 function closeSheet(){
   const dialog=$('sheet');
   if(!dialog.open) return;
@@ -492,13 +568,21 @@ function closeSheet(){
 }
 function rerender(){applyPrefs();renderFront();renderBack();setFlip(flipped,false);const d=$('sheet');if(d.open){const sc=$('panel').scrollTop;$('panel').innerHTML=`<button type="button" class="x" data-close aria-label="${t().close}">${ic('close')}</button>`+SHEETS[d.dataset.name]();$('panel').scrollTop=sc}}
 
-document.addEventListener('click',e=>{const el=e.target.closest('button,a');if(!el)return;const ds=el.dataset;
+document.addEventListener('click',e=>{
+  if(e.defaultPrevented) return;
+  const el=e.target.closest?.('button,a,summary,input,select,textarea,label,[contenteditable]');
+  if(!el){
+    const face=e.target.closest?.('.face');
+    if(face&&!face.inert&&!$('sheet').open&&document.getSelection()?.isCollapsed!==false) setFlip(!flipped);
+    return;
+  }
+  const ds=el.dataset;
   if('flip' in ds){setFlip(!flipped)}
   else if(ds.sheet){openSheet(ds.sheet,el)}
   else if('close' in ds){closeSheet()}
   else if(ds.lang){lang=ds.lang;store.set('lang',lang);const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);rerender();document.querySelector(`#${$('sheet').open?'panel':flipped?'backface':'front'} [data-lang="${lang}"]`)?.focus()}
   else if(ds.theme){theme=ds.theme;store.set('theme',theme);rerender();$('panel').querySelector(`[data-theme="${theme}"]`)?.focus()}
-  else if('motion' in ds){motion=motionOn()?'off':'on';store.set('motion',motion);rerender();$('panel').querySelector('[data-motion]')?.focus()}
+  else if('motion' in ds){motion=motionOn()?'off':'on';store.set('motion',motion);applyPrefs()}
   else if('pending' in ds){toast(t().pendingToast.replace('{p}',fmtPhone(primaryPhone())))}
   else if('share' in ds){share()}
   else if(ds.copy){copy(ds.copy)}
@@ -509,9 +593,14 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
 $('sheet').addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&flipped&&!$('sheet').open)setFlip(false)});
 reducedMotion.addEventListener('change',applyPrefs);
+function applyVisibility(){
+  document.documentElement.toggleAttribute('data-page-hidden', document.hidden);
+}
+document.addEventListener('visibilitychange',applyVisibility);
+applyVisibility();
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
 window.addEventListener('load',()=>{if($('sheet').open&&$('sheet').dataset.name==='qr')rerender()});
-setInterval(()=>{const el=document.querySelector('#backface .status');const front=document.querySelector('.front-status');if(front)front.innerHTML=statusLabel();if(el){el.classList.toggle('is-closed',!openState().open);el.innerHTML=statusLabel()}},60000);
+setInterval(()=>{const el=document.querySelector('#backface .status');const front=document.querySelector('.front-status');if(front)front.innerHTML=statusLabel();if(el)el.innerHTML=statusLabel()},60000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 applyPrefs();renderFront();renderBack();

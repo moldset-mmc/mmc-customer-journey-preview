@@ -1,4 +1,4 @@
-const cacheName = 'mmc-card-customer-journey-v1';
+const cacheName = 'mmc-card-customer-journey-v2';
 const scope = new URL(self.registration.scope);
 const cardPage = new URL('index.html', scope);
 const files = [
@@ -8,7 +8,7 @@ const files = [
   'assets/direction-detailing.webp', 'assets/icon-192.png', 'assets/icon-512.png'
 ];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(file => new Request(file, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
