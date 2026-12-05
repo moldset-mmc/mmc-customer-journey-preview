@@ -19,14 +19,14 @@
 :root{
   --graphite:#141c1e;--forest:#25322e;--paper:#f5f4f0;--ink:#25282a;--muted:#616665;--red:#ba282e;--red-hi:#cf3138;--green:#4fc27a;
   --page:#0d1314;--face-back:var(--forest);--on-back:#fff;--on-back-2:#c8d3cd;--back-line:rgba(255,255,255,.14);--back-fill:rgba(255,255,255,.07);
-  --glass:rgba(14,23,22,.62);--glass-line:rgba(255,255,255,.22);--on-glass:#fff;--on-glass-2:rgba(255,255,255,.92);--glass-rule:rgba(255,255,255,.18);--glass-fill:rgba(255,255,255,.08);
-  --scrim:rgba(6,10,10,.26);--focus:#ffd0d2;
+  --glass:rgba(13,24,24,.60);--on-glass:#fff;--on-glass-2:#edf2ef;--glass-rule:rgba(255,255,255,.22);--glass-fill:rgba(255,255,255,.10);
+  --scrim:rgba(6,10,10,.16);--focus:#ffd0d2;
   --ease:cubic-bezier(.16,1,.3,1);--flip:720ms;--sheet:420ms;
 }
 :root[data-theme="light"]{
   --page:#dbe2e8;--face-back:#edf1f5;--on-back:#212a33;--on-back-2:#46535f;--back-line:#c4ced8;--back-fill:#f7f9fb;
-  --glass:rgba(235,241,247,.76);--glass-line:rgba(255,255,255,.85);--on-glass:#212a33;--on-glass-2:#3c4956;--glass-rule:#afbdca;--glass-fill:rgba(245,249,253,.58);
-  --scrim:rgba(24,36,48,.2);--focus:var(--red);
+  --glass:rgba(245,248,250,.68);--on-glass:#172129;--on-glass-2:#28353d;--glass-rule:rgba(53,72,83,.27);--glass-fill:rgba(245,249,253,.48);
+  --scrim:rgba(24,36,48,.10);--focus:var(--red);
 }
 :root[data-motion="off"]{--flip:0ms;--sheet:0ms}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -53,7 +53,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 /* front */
 .front{color:#fff;background:#1a0d0e}
 .cover{position:absolute;inset:0;background-size:cover;background-position:var(--pos,60% center);transform:scaleX(var(--mirror,1));overflow:hidden}
-.cover::after{
+.cover::after,.contact-sheen::after{
   content:"";
   position:absolute;
   inset:-16% auto -13% -26%;
@@ -65,10 +65,11 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
   opacity:0;
   pointer-events:none;
 }
-:root[data-motion="on"] .cover::after{animation:cover-glint 10s infinite}
-:root[data-page-hidden] .cover::after,
-.card.flipped .cover::after{animation-play-state:paused}
-:root:has(dialog.sheet[open]) .cover::after{animation-play-state:paused}
+:root[data-motion="on"] .cover::after,
+:root[data-motion="on"] .card.flipped .contact-sheen::after{animation:cover-glint 10s infinite}
+:root[data-motion="on"] .card.flipped .cover::after,
+:root[data-page-hidden][data-motion="on"] .card :is(.cover,.contact-sheen)::after,
+:root[data-motion="on"]:has(dialog.sheet[open]) .card :is(.cover,.contact-sheen)::after{animation-play-state:paused}
 @keyframes cover-glint{
   0%,11%{transform:translateX(0) rotate(24deg);opacity:0}
   17%{opacity:.82}
@@ -78,17 +79,12 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,18,19,.5) 0%,rgba(11,18,19,.12) 16%,rgba(11,18,19,0) 24%,rgba(11,18,19,.18) 36%,rgba(11,18,19,.88) 66%,rgba(11,18,19,.97) 100%);pointer-events:none}
 .front>*:not(.cover){position:relative;z-index:1}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:20px 20px 0}
-.brand-plate{
-  display:inline-flex;align-items:center;justify-content:center;flex:none;padding:9px 11px;
-  background:rgba(244,248,252,.95);border-radius:12px;box-shadow:0 5px 15px rgba(4,13,24,.14)
-}
 .logo{display:block;width:clamp(112px,32vw,128px);height:auto}
+.front .logo{flex:none;filter:url(#logo-contour)}
 .back .logo{width:112px}
 .langs{display:flex;gap:2px;flex:none}
 .langs button{font-size:14px;padding:8px 7px;min-width:44px;min-height:44px;color:rgba(255,255,255,.72);border-radius:8px}
 .langs button[aria-pressed="true"]{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
-.chip{align-self:flex-end;margin:10px 20px 0;min-height:44px;display:flex;gap:8px;align-items:center;font-size:14px;background:rgba(11,18,19,.66);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:9px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.chip:hover{background:rgba(11,18,19,.8)}
 .grow{flex:1}
 .ident{padding:0 22px}
 .name{font-size:clamp(40px,12.6vw,50px);font-weight:600;letter-spacing:-.032em;line-height:.98;text-wrap:balance}
@@ -106,19 +102,40 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .bar button:hover{background:rgba(255,255,255,.07)}
 
 /* back */
-.back{background:var(--face-back);color:var(--on-back);padding:18px 20px 18px;gap:14px;overflow-y:auto}
+.back{
+  background:var(--face-back);color:var(--on-back);isolation:isolate;
+  padding:clamp(16px,3.4svh,30px) 20px;gap:14px;
+  justify-content:space-between;overflow-y:auto
+}
+.back>:not(.contact-sheen){position:relative;z-index:1;flex:none}
+.contact-sheen{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.contact-sheen::after{
+  mix-blend-mode:normal;
+  background:radial-gradient(ellipse 11% 4% at 52% 48%,rgba(240,253,255,.55),transparent),
+    linear-gradient(90deg,transparent 12%,rgba(218,238,241,.08) 37%,rgba(246,255,250,.23) 51%,rgba(219,237,241,.07) 65%,transparent 88%);
+  -webkit-mask-image:linear-gradient(transparent,#000 24%,#000 78%,transparent);
+  mask-image:linear-gradient(transparent,#000 24%,#000 78%,transparent)
+}
+:root[data-theme="light"] .contact-sheen::after{
+  background:radial-gradient(ellipse 15% 6% at 51% 48%,#fff,transparent),
+    linear-gradient(90deg,transparent 8%,rgba(117,147,167,.18) 32%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.55) 59%,rgba(125,149,166,.12) 70%,transparent 92%)
+}
+.contact-head,.contact-actions{display:grid}
+.contact-head{gap:clamp(10px,1.9svh,18px)}
+.contact-actions{gap:clamp(14px,2.5svh,24px)}
 .back .top{padding:0}
-.round{width:44px;height:44px;border-radius:50%;background:var(--back-fill);border:1px solid var(--back-line);display:grid;place-items:center}
-.status{align-self:flex-start;display:flex;gap:8px;align-items:center;background:var(--back-fill);color:var(--on-back);border-radius:999px;padding:7px 12px;font-size:13px}
+.round{width:44px;height:44px;display:grid;place-items:center}
+.status{align-self:flex-start;display:flex;gap:8px;align-items:center;color:var(--on-back-2);font-size:13px}
 .status .dot{margin:0;box-shadow:none}
-.kick{font-size:14px;color:var(--on-back-2)}
-.bigphone{display:block;font-size:clamp(30px,9.4vw,36px);font-weight:500;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.contact-label{font-size:clamp(17px,4.6vw,19px);line-height:1.25;color:var(--on-back)}
+.contact-label strong{font-weight:700}
+.contact-label span{font-size:14px;font-weight:400;color:var(--on-back-2)}
+.phone-contact{display:grid;gap:9px}
 .btn-red{background:var(--red);color:#fff;border-radius:14px;padding:15px;display:flex;gap:10px;justify-content:center;align-items:center;font-size:17px;font-weight:600;transition:background .2s}
 .btn-red:hover{background:var(--red-hi)}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{border:1px solid var(--back-line);background:var(--back-fill);border-radius:12px;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;text-align:center;transition:background .2s}
-a.tile:hover,button.tile:not([aria-disabled]):hover{background:rgba(255,255,255,.13)}
-:root[data-theme="light"] .tile:hover{background:#e5edf5}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:4px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:44px;padding:7px 0;font-size:12.5px;text-align:center;overflow-wrap:anywhere}
+@media(hover:hover){.tile:hover{text-decoration:underline;text-underline-offset:3px}}
 :root[data-theme="light"] .cta:hover{background:#e9eff5}
 .brand-icon{width:22px;height:22px;flex:none;fill:currentColor}
 .brand-viber{color:#7360f2}
@@ -129,52 +146,81 @@ a.tile:hover,button.tile:not([aria-disabled]):hover{background:rgba(255,255,255,
 .tile small{font-size:11px;color:var(--on-back-2);margin-top:-3px}
 .tile[aria-disabled="true"]{opacity:.62}
 .rows{display:grid}
-.rowlink{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--back-line);text-align:left;width:100%;font-size:16px}
-.rowlink:last-child{border-bottom:1px solid var(--back-line)}
+.rowlink{display:flex;align-items:center;gap:12px;padding:12px 0;text-align:left;width:100%;font-size:16px}
 .rowlink .t{flex:1}
 .rowlink small{display:block;color:var(--on-back-2);font-size:13px;margin-top:2px}
 .btn-white{background:#fff;color:var(--ink);border-radius:14px;padding:15px;display:flex;gap:8px;justify-content:center;align-items:center;font-size:16px;font-weight:500;margin-top:auto;border:1px solid transparent}
 :root[data-theme="light"] .btn-white{background:var(--ink);color:#fff}
 
 /* sheets */
-dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(calc(100% - 44px),374px);max-width:none;max-height:min(90svh,820px);border:0;background:transparent;color:var(--on-glass);padding:0 0 max(12px,env(safe-area-inset-bottom));overflow:visible}
-dialog.sheet::backdrop{background:var(--scrim);backdrop-filter:blur(7px) saturate(.94);-webkit-backdrop-filter:blur(7px) saturate(.94);opacity:0;transition:opacity var(--sheet) var(--ease)}
-dialog.sheet[open].in::backdrop{opacity:1}
-.panel{position:relative;background:var(--glass);backdrop-filter:blur(12px) saturate(1.06);-webkit-backdrop-filter:blur(12px) saturate(1.06);border:1px solid var(--glass-line);border-radius:28px;padding:24px 22px 20px;max-height:calc(min(90svh,820px) - 12px);overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,.28);transform:translateY(105%);transition:transform var(--sheet) var(--ease)}
-dialog.sheet.in .panel{transform:none}
-.panel h2{font-size:clamp(24px,7vw,30px);font-weight:500;letter-spacing:-.025em;line-height:1.08;padding-right:44px;text-wrap:balance}
-.x{position:absolute;right:14px;top:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+dialog.sheet{
+  --gutter:clamp(13px,4.4vw,19px);--row:44px;--menu-text:15px;--detail:12.5px;
+  position:fixed;inset:0;margin:auto;width:min(84vw,340.2px);max-width:none;
+  height:min(73.6svh,586.5px);max-height:calc(100svh - 28px);background:transparent;border:0;overflow:visible;
+  padding:0;color:var(--on-glass);opacity:0;transform:translateY(9px);
+  transition:opacity var(--sheet) var(--ease),transform var(--sheet) var(--ease)
+}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet.in{opacity:1;transform:none}
+dialog.sheet::backdrop{background:var(--scrim);opacity:0;transition:opacity var(--sheet) var(--ease)}
+dialog.sheet.in::backdrop{opacity:1}
+/* Only this background layer is feathered. The menu content keeps its sharp edges. */
+dialog.sheet::before{
+  content:"";position:absolute;z-index:-1;inset:-8px;border-radius:24px;
+  background:var(--glass);-webkit-backdrop-filter:blur(17px);backdrop-filter:blur(17px);
+  --fade-x:linear-gradient(to right,transparent,rgba(0,0,0,.2) 4px,#000 21px,#000 calc(100% - 21px),rgba(0,0,0,.2) calc(100% - 4px),transparent);
+  --fade-y:linear-gradient(to bottom,transparent,rgba(0,0,0,.2) 4px,#000 21px,#000 calc(100% - 21px),rgba(0,0,0,.2) calc(100% - 4px),transparent);
+  -webkit-mask-image:var(--fade-x),var(--fade-y);mask-image:var(--fade-x),var(--fade-y);
+  -webkit-mask-composite:source-in;mask-composite:intersect;pointer-events:none
+}
+.sheet-head{display:flex;flex:none;align-items:center;gap:6px;padding:12px 10px 4px var(--gutter)}
+.sheet-head h2{flex:1;min-width:0;font-size:clamp(21px,6vw,25px);font-weight:600;letter-spacing:-.025em;line-height:1.12;text-wrap:balance}
+.x{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center}
+.panel{flex:1;min-height:0;display:grid;align-content:space-between;gap:8px;padding:4px var(--gutter) 16px}
+@media(forced-colors:active){dialog.sheet{background:Canvas;outline:1px solid CanvasText}dialog.sheet::before{display:none}}
 .x:hover{background:var(--glass-fill)}
-.sub{color:var(--on-glass-2);font-size:15px;margin:10px 0 4px;line-height:1.45}
-.list{display:grid;margin-top:8px}
-.list>a,.list>button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 2px;border-bottom:1px solid var(--glass-rule);font-size:17px;text-align:left;width:100%}
+.sub{color:var(--on-glass-2);font-size:var(--menu-text);line-height:1.3}
+.list{display:grid;min-width:0}
+.list>a,.list>button,.sheet-tools>a,.sheet-tools>button{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;min-height:var(--row);padding:4px 1px;border-bottom:1px solid var(--glass-rule);font-size:var(--menu-text);line-height:1.16;text-align:left;width:100%}
 .list>a:hover,.list>button:hover{background:linear-gradient(90deg,var(--glass-fill),transparent)}
-.list small{display:block;font-size:13px;color:var(--on-glass-2);margin-top:3px}
+.list small{display:block;font-size:var(--detail);color:var(--on-glass-2);line-height:1.16;margin-top:2px}
+.sheet[data-name="book"] .panel{grid-template-rows:auto minmax(max-content,1fr) auto}
+.sheet[data-name="book"] .list{grid-auto-rows:auto}
 .ic{display:flex;gap:14px;align-items:center}
 .ibox{width:38px;height:38px;border-radius:11px;background:var(--glass-fill);display:grid;place-items:center;flex:none}
-.note{font-size:13px;color:var(--on-glass-2);margin-top:14px;display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.note{font-size:var(--detail);color:var(--on-glass-2);display:flex;gap:6px;align-items:flex-start;line-height:1.22}
 .note svg{margin-top:1px}
-.hours{display:grid;grid-template-columns:1fr auto;row-gap:8px;font-size:15px;margin:16px 0 4px;padding:14px 0;border-block:1px solid var(--glass-rule);font-variant-numeric:tabular-nums}
+.hours{display:grid;grid-template-columns:1fr auto;row-gap:7px;font-size:var(--menu-text);padding:9px 0;border-block:1px solid var(--glass-rule);font-variant-numeric:tabular-nums}
 .hours .m{color:var(--on-glass-2)}
 .hours .today{font-weight:600;color:var(--on-glass)}
-.label{font-size:15px;color:var(--on-glass-2);margin:18px 0 10px}
-.seg{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:10px}
-.seg button{border:1px solid var(--glass-rule);border-radius:14px;padding:13px 0;text-align:center;font-size:15px;color:var(--on-glass-2)}
+.label{font-size:var(--menu-text);color:var(--on-glass-2)}
+.preferences{display:grid;gap:12px}
+.pref-row,.toggle-row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.65fr);align-items:center;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:4px}
+.seg button{border:1px solid var(--glass-rule);border-radius:10px;padding:3px 1px;min-height:var(--row);text-align:center;font-size:var(--menu-text);line-height:1.12;color:var(--on-glass-2)}
 .seg button[aria-pressed="true"]{border:1.5px solid var(--on-glass);color:var(--on-glass);font-weight:600;background:var(--glass-fill)}
-.toggle-row{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:15px;gap:12px}
-.switch{display:flex;gap:10px;align-items:center;color:var(--on-glass-2)}
+.toggle-row{font-size:var(--menu-text)}
+.switch{display:flex;gap:7px;align-items:center;justify-content:flex-end;color:var(--on-glass-2)}
 .sw{width:46px;height:28px;border-radius:14px;background:var(--glass-rule);position:relative;transition:background .2s}
 .sw::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .switch[aria-checked="true"] .sw{background:var(--green)}
 .switch[aria-checked="true"] .sw::after{transform:translateX(18px)}
-.brand{margin:20px 0 4px;font-size:15px;line-height:1.5}
+.brand,.hint{font-size:var(--detail);line-height:1.24}
 .brand span{color:var(--on-glass-2)}
+.sheet-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+.sheet-tools>[data-install]{grid-column:1/-1}
+.sheet-tools svg{width:16px;height:16px}
+@media(orientation:portrait),(min-height:481px){
+  .sheet[data-name="more"] .panel{grid-template-rows:minmax(max-content,.95fr) minmax(max-content,1.05fr) auto;align-content:stretch}
+  .sheet[data-name="more"] .panel:has(.hint:not([hidden])){grid-template-rows:minmax(max-content,.95fr) minmax(max-content,1.05fr) auto auto}
+  .preferences,.sheet-tools{grid-auto-rows:1fr}
+}
 .qr{width:212px;height:212px;margin:18px auto 16px;background:#fff;border-radius:10px;display:grid;place-items:center;padding:12px;color:var(--muted);font-size:13px;text-align:center;line-height:1.4}
 .qr svg{width:100%;height:100%}
-.field{border:1px solid var(--glass-rule);border-radius:14px;padding:14px 16px;font-size:15px;margin-top:8px;overflow-wrap:anywhere;user-select:all}
-.btn-glass{border:1px solid var(--glass-rule);border-radius:14px;padding:15px 16px;font-size:16px;font-weight:600;margin-top:10px;display:flex;justify-content:space-between;align-items:center;width:100%}
+.field{border:1px solid var(--glass-rule);border-radius:12px;padding:7px 10px;font-size:var(--detail);line-height:1.22;overflow-wrap:anywhere;user-select:all}
+.btn-glass{border:1px solid var(--glass-rule);border-radius:12px;padding:6px 12px;min-height:var(--row);font-size:var(--menu-text);font-weight:600;display:flex;gap:6px;justify-content:space-between;align-items:center;width:100%}
 .btn-glass:hover{background:var(--glass-fill)}
-.hint{font-size:14px;line-height:1.5;color:var(--on-glass-2);padding:4px 2px 14px;border-bottom:1px solid var(--glass-rule)}
+.hint{color:var(--on-glass-2)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#fff;color:var(--ink);padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .25s,transform .25s var(--ease);pointer-events:none;z-index:10;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* Visibility is explicit. WebKit need not composite two opposed faces. */
@@ -186,11 +232,10 @@ dialog.sheet.in .panel{transform:none}
 .face{border-radius:24px}
 .stage{height:clamp(625px,100svh,900px);padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .front-status{
-  align-self:flex-start;min-height:44px;padding:8px 14px;border:0;border-radius:999px;
-  background:rgba(10,22,31,.47);font-size:13px;text-align:left;color:#fff;
-  backdrop-filter:blur(14px) saturate(1.06);-webkit-backdrop-filter:blur(14px) saturate(1.06)
+  display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  min-height:44px;margin:9px 20px 0;padding:0;text-align:left;
+  font-size:14px;font-weight:500;color:#fff;text-shadow:0 1px 2px #0b1114,0 2px 6px rgba(5,10,13,.9)
 }
-.front-status:hover{background:rgba(10,22,31,.6)}
 .front-status .dot{margin:0;box-shadow:none}
 .face-hint{
   display:inline-flex;align-items:center;gap:7px;min-height:44px;text-align:left;
@@ -198,31 +243,114 @@ dialog.sheet.in .panel{transform:none}
 }
 .face-hint svg{width:15px;height:15px}
 .ident{padding-top:10px}
-.cover-call{margin:18px 20px 0;min-height:52px;padding:10px 12px;font-size:16px;gap:8px;text-align:center;flex-wrap:wrap}
-.cover-call b{font-weight:600;white-space:nowrap}
+.call-action{min-height:52px;padding:10px 12px;font-size:16px;gap:8px;text-align:center;flex-wrap:wrap}
+.call-action b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.front .call-action{margin:18px 20px 0}
 .cta{margin-top:8px;padding-block:12px;min-height:51px;font-size:16px}
 .bar{margin-top:12px;grid-template-columns:repeat(3,minmax(44px,1fr));padding-bottom:10px}
 .bar button{font-size:12px;padding:5px 1px;display:grid;justify-items:center;gap:1px}
 .bar svg{width:16px;height:16px}
 .btn-white{margin-top:0}
-.back .tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
-.back .tile{grid-column:span 2;min-width:0;min-height:58px}
-.back .tile:nth-child(4):nth-last-child(2){grid-column:2/span 2}
-.switch{min-height:44px}
-.qr{width:min(212px,100%);height:auto;aspect-ratio:1}
-.bigphone{font-size:clamp(25px,8.4vw,36px)}
+@media(max-width:330px){.back .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.switch{min-height:var(--row)}
+.sheet[data-name="route"] .panel{grid-template-rows:auto auto auto minmax(max-content,1fr) auto}
+.sheet[data-name="route"] .list{grid-auto-rows:1fr}
+.sheet[data-name="qr"] .panel{align-content:space-evenly}
+.qr{width:min(100%,clamp(136px,23svh,204px));height:auto;aspect-ratio:1;margin:0 auto}
+.qr-link{display:grid;gap:5px}
+html:has(dialog.sheet[open]){overflow:hidden}
 @media(max-width:350px){
   .stage{padding-inline:8px}
   .top{padding-inline:14px}
-  .brand-plate{padding:7px 8px}
   .front .logo{width:clamp(80px,calc(100vw - 204px),110px)}
   .back .logo{width:104px}
   .front-status{margin-inline:14px}
-  .cover-call,.cta,.bar{margin-inline:14px}
+  .front .call-action,.cta,.bar{margin-inline:14px}
   .ident{padding-inline:16px}
   .name{font-size:clamp(35px,12vw,42px)}
   .back{padding:14px}
-  .panel{padding-inline:16px}
+}
+@media(max-height:700px) and (orientation:portrait){
+  .stage{height:100svh}
+  .back{padding:14px;gap:9px}
+  .contact-head,.phone-contact{gap:6px}
+  .contact-actions{gap:10px}
+  .contact-label{font-size:16px}
+  .back .call-action{padding-inline:6px;gap:5px}
+  .back .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  .tile{font-size:11.5px}
+  .tile small{font-size:10px}
+}
+@media(max-height:700px){
+  dialog.sheet{--row:38px;--menu-text:14px;--detail:12px;--gutter:13px}
+  .sheet-head{padding:7px 6px 2px var(--gutter)}
+  .sheet-head h2{font-size:21px}
+  .panel{padding:2px var(--gutter) 12px;gap:5px}
+  .preferences{gap:6px}
+  .pref-row,.toggle-row{grid-template-columns:minmax(0,.85fr) minmax(0,1.65fr);gap:6px}
+  .list>a,.list>button{padding-block:3px}
+  .list svg,.note svg{width:15px;height:15px}
+  .ibox{width:25px;height:25px;border-radius:7px}
+  .sw{width:39px;height:24px}
+  .sw::after{top:3px;left:3px;width:18px;height:18px}
+  .switch[aria-checked="true"] .sw::after{transform:translateX(15px)}
+}
+@media(max-width:350px) and (max-height:700px){
+  dialog.sheet{--menu-text:13.5px;--detail:11.5px;--gutter:12px}
+  .sheet-head h2{font-size:19px}
+}
+@media(max-height:510px) and (orientation:portrait){
+  dialog.sheet{height:calc(100svh - 48px)}
+  .back{gap:5px;padding:10px}
+  .contact-head,.phone-contact{gap:3px}
+  .back .logo{width:87px}
+  .back .round{width:38px;height:38px}
+  .back .status{font-size:12px}
+  .contact-label{font-size:15px}
+  .contact-label span{font-size:12.5px}
+  .back .call-action,.back .btn-white{min-height:44px;padding:5px;font-size:14px;gap:5px}
+  .back .rowlink{padding-block:3px;gap:7px;min-height:40px;font-size:14px}
+  .back .rowlink small{font-size:12px}
+  .contact-actions{gap:6px}
+  .back .tile{padding:3px 0;gap:3px;font-size:10.5px;line-height:1.15}
+  .back .tile small{font-size:10px;line-height:1.1;margin:0}
+}
+@media(max-height:480px) and (orientation:landscape){
+  dialog.sheet{width:min(86vw,368px);height:calc(100svh - 50px);--menu-text:13px;--detail:11.5px;--row:32px;--gutter:13px}
+  .sheet-head{padding:4px 7px 0 var(--gutter)}
+  .sheet-head h2{font-size:18px}
+  .x{width:36px;height:36px}
+  .panel{padding:0 var(--gutter) 10px;gap:4px}
+  .sheet[data-name="book"] .list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+  .sheet[data-name="book"] .list>a{padding-block:2px}
+  .sheet[data-name="book"] .list>a>svg{display:none}
+  .sheet[data-name="book"] .list small{margin-top:1px}
+  .sheet[data-name="more"] .panel{grid-template-columns:1fr 1fr;grid-template-areas:"prefs tools" "hint hint" "brand brand";align-content:space-between;column-gap:14px}
+  .preferences{grid-area:prefs;align-content:start;gap:4px}
+  .pref-row{display:block}
+  .pref-row .label{display:block;margin:0 0 2px}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .switch{gap:3px}
+  .sheet-tools{grid-area:tools;grid-template-columns:1fr;align-content:start}
+  .sheet-tools>a,.sheet-tools>button{padding-block:2px}
+  .hint{grid-area:hint}
+  .brand{grid-area:brand}
+  .sheet[data-name="route"] .panel{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"address address" "hours which" "hours maps" "copy copy";grid-template-rows:auto auto minmax(max-content,1fr) auto;column-gap:12px}
+  .sheet[data-name="route"] .sub{grid-area:address}
+  .hours{grid-area:hours;align-self:start;font-size:12px;row-gap:5px}
+  .sheet[data-name="route"] .label{grid-area:which}
+  .sheet[data-name="route"] .list{grid-area:maps}
+  .sheet[data-name="route"] .btn-glass{grid-area:copy}
+  .sheet[data-name="qr"] .panel{grid-template-columns:42% minmax(0,1fr);grid-template-areas:"qr description" "qr link" "qr copy";align-content:space-evenly;align-items:center;column-gap:10px}
+  .sheet[data-name="qr"] .sub{grid-area:description}
+  .qr{grid-area:qr;width:100%;max-width:148px;padding:8px}
+  .qr-link{grid-area:link}
+  .sheet[data-name="qr"] .btn-glass{grid-area:copy}
+}
+@media(max-height:375px) and (orientation:landscape){
+  dialog.sheet{height:calc(100svh - 40px)}
+  .sheet-head{padding-top:2px}
+  .panel{row-gap:3px;padding-bottom:8px}
 }
 :root[data-motion="off"] *,
 :root[data-motion="off"] *::before,
@@ -235,6 +363,17 @@ dialog.sheet.in .panel{transform:none}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="logo-contour" x="-10%" y="-16%" width="120%" height="132%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="edge"/>
+      <feGaussianBlur in="edge" stdDeviation=".35" result="silhouette"/>
+      <feFlood flood-color="#f4f6f4"/>
+      <feComposite in2="silhouette" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
 <svg style="display:none" aria-hidden="true">
   <symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
@@ -266,7 +405,13 @@ dialog.sheet.in .panel{transform:none}
   </div>
 </main>
 
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"><div class="panel" id="panel"></div></dialog>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <header class="sheet-head">
+    <h2 id="sheet-title"></h2>
+    <button type="button" id="sheet-close" class="x" data-close autofocus aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div class="panel" id="panel"></div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/qrcode.min.js" defer></script>
@@ -306,10 +451,10 @@ ru:{
   book:'Записаться на осмотр',call:'Позвонить',qr:'QR-код',more:'Ещё',
   dirs:{accident:['После ДТП','со страховой или за свой счёт'],pdr:['Вмятина без покраски','PDR · Игорь'],paint:['Покраска','подбор цвета, Sikkens'],body:['Рихтовка и сварка','стапель Autorobot'],bumpers:['Ремонт бамперов','пайка и покраска пластика'],detailing:['Детейлинг','полировка, керамика, защита']},
   dirCta:{accident:'Что делать после ДТП',pdr:'Оценить вмятину по фото',paint:'Записаться на покраску',body:'Записаться на рихтовку',bumpers:'Записаться на ремонт бампера',detailing:'Записаться на детейлинг'},
-  bookTitle:'Записаться на осмотр',bookSub:'Что случилось с машиной? Выберите — откроем нужную запись.',
+  bookTitle:'Записаться на осмотр',bookSub:'Выберите услугу',
   freeNote:'Осмотр бесплатный · перезвоним за 20 минут в рабочее время',
   back:'Назад к обложке',open:'Сейчас открыто · до {t}',closedToday:'Закрыто · откроемся сегодня в {t}',closedTomorrow:'Закрыто · откроемся завтра в {t}',closedDay:'Закрыто · откроемся в {d} в {t}',
-  bookingRole:'Запись и ремонт',igorRole:'Игорь · вмятины без покраски',
+  bookingRole:'Запись на ремонт',igorRole:'Игорь PDR',igorDetail:'вмятина без покраски',
   pendingToast:'Этот канал уточняется. Пока позвоните: {p}',share:'Поделиться',
   route:'Как доехать',routeSub:'Vadul lui Vodă 19 · часы работы',save:'Сохранить контакт',
   hoursRows:[['Пн–Пт','09:00–18:00'],['Суббота','09:00–14:00'],['Воскресенье','выходной']],openIn:'Открыть в',
@@ -329,10 +474,10 @@ ro:{
   book:'Programare la inspecție',call:'Sunați',qr:'Cod QR',more:'Mai mult',
   dirs:{accident:['După accident','prin asigurare sau pe cont propriu'],pdr:['Îndoitură fără vopsire','PDR · Igor'],paint:['Vopsire','potrivirea culorii, Sikkens'],body:['Tinichigerie și sudură','standul Autorobot'],bumpers:['Reparații de bare','lipire și vopsire plastic'],detailing:['Detailing','polish, ceramică, protecție']},
   dirCta:{accident:'Ce faceți după accident',pdr:'Evaluați îndoitura după poze',paint:'Programare la vopsire',body:'Programare la tinichigerie',bumpers:'Programare reparație bară',detailing:'Programare la detailing'},
-  bookTitle:'Programare la inspecție',bookSub:'Ce s-a întâmplat cu mașina? Se deschide programarea în direcția potrivită.',
+  bookTitle:'Programare la inspecție',bookSub:'Alegeți serviciul',
   freeNote:'Inspecție gratuită · vă sunăm în 20 de minute în orele de lucru',
   back:'Înapoi la copertă',open:'Deschis acum · până la {t}',closedToday:'Închis · deschidem azi la {t}',closedTomorrow:'Închis · deschidem mâine la {t}',closedDay:'Închis · deschidem {d} la {t}',
-  bookingRole:'Programări și reparații',igorRole:'Igor · îndoituri fără vopsire',
+  bookingRole:'Programări pentru reparații',igorRole:'Igor PDR',igorDetail:'îndoituri fără vopsire',
   pendingToast:'Canalul este în curs de confirmare. Sunați la {p}',share:'Distribuiți',
   route:'Cum ajungeți',routeSub:'Vadul lui Vodă 19 · program',save:'Salvați contactul',
   hoursRows:[['Lun–Vin','09:00–18:00'],['Sâmbătă','09:00–14:00'],['Duminică','închis']],openIn:'Deschideți în',
@@ -352,10 +497,10 @@ en:{
   book:'Book an inspection',call:'Call',qr:'QR code',more:'More',
   dirs:{accident:['After an accident','through insurance or self-paid'],pdr:['Dent without repainting','PDR · Igor'],paint:['Painting','colour matching, Sikkens'],body:['Body straightening and welding','Autorobot frame machine'],bumpers:['Bumper repair','plastic welding and painting'],detailing:['Detailing','polishing, ceramic, protection']},
   dirCta:{accident:'What to do after an accident',pdr:'Get a dent assessed from photos',paint:'Book painting',body:'Book body straightening',bumpers:'Book bumper repair',detailing:'Book detailing'},
-  bookTitle:'Book an inspection',bookSub:'What happened to the car? Pick one and we open the right booking.',
+  bookTitle:'Book an inspection',bookSub:'Choose a service',
   freeNote:'Free inspection · we call back within 20 minutes during working hours',
   back:'Back to the cover',open:'Open now · until {t}',closedToday:'Closed · opens today at {t}',closedTomorrow:'Closed · opens tomorrow at {t}',closedDay:'Closed · opens {d} at {t}',
-  bookingRole:'Booking and repair',igorRole:'Igor · paintless dent repair',
+  bookingRole:'Book a repair',igorRole:'Igor PDR',igorDetail:'paintless dent repair',
   pendingToast:'This channel is being confirmed. For now, call {p}',share:'Share',
   route:'Getting here',routeSub:'Vadul lui Vodă 19 · opening hours',save:'Save contact',
   hoursRows:[['Mon–Fri','09:00–18:00'],['Saturday','09:00–14:00'],['Sunday','closed']],openIn:'Open in',
@@ -392,13 +537,21 @@ function openState(){const c=t(),{day,min}=nowInChisinau(),h=CONFIG.hours[day],p
   return{open:false,text:''}}
 
 /* ===== Отрисовка ===== */
+function callContents(number){
+  return `${ic('phone')}<span>${t().call}</span><b dir="ltr">${fmtPhone(number)}</b>`;
+}
+function phoneContact(label,number,detail=''){
+  const spoken=[label,detail,`${t().call} ${fmtPhone(number)}`].filter(Boolean).join('. ');
+  return `<div class="phone-contact"><p class="contact-label"><strong>${label}</strong>${detail?`<span> · ${detail}</span>`:''}</p>
+    <button type="button" class="btn-red call-action" data-call="${number}" aria-label="${spoken}">${callContents(number)}</button></div>`;
+}
 function renderFront(){const c=t(),v=VARIANT[variant],dir=variant==='general'?null:c.dirs[variant];
   $('front').innerHTML=`<div class="cover" role="img" aria-label="${c.coverAlt}" style="background-image:url(assets/${v.cover}.webp);--pos:${v.pos};--mirror:${v.mirror||1}"></div>
-  <div class="top"><span class="brand-plate"><img class="logo" src="assets/mmc-logo.png" alt="MMC" width="400" height="165"></span><div class="langs" role="group" aria-label="${c.language}">${['ru','ro','en'].map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>
-  <button type="button" class="chip front-status" data-sheet="route">${statusLabel()}</button>
+  <div class="top"><img class="logo" src="assets/mmc-logo.png" alt="MMC" width="400" height="165"><div class="langs" role="group" aria-label="${c.language}">${['ru','ro','en'].map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+  <button type="button" class="front-status" data-sheet="route">${statusLabel()}</button>
   <div class="grow"></div>
   <div class="ident"><h1 class="name">MMC<br> Auto Center</h1><p class="role">${dir?`${dir[0]} · ${dir[1]}`:c.roleGeneral}</p><button type="button" class="face-hint" data-flip>${ic('flip')}${c.flipHint}</button></div>
-  <a class="btn-red cover-call" href="tel:${primaryPhone()}">${ic('phone')}${c.call} <b>${fmtPhone(primaryPhone())}</b></a>
+  <a class="btn-red call-action" href="tel:${primaryPhone()}">${callContents(primaryPhone())}</a>
   ${dir?`<a class="cta" href="${siteHref(v.href)}">${c.dirCta[variant]} ${ic('arr')}</a>`:`<button type="button" class="cta" data-sheet="book">${c.book} ${ic('up')}</button>`}
   <nav class="bar" aria-label="${c.more}"><button type="button" data-share>${ic('share')}${c.share}</button><button type="button" data-sheet="route">${ic('pin')}${c.routesShort}</button><button type="button" data-sheet="more">${ic('dots')}${c.more}</button></nav>`}
 function statusLabel(){const s=openState();return `<span class="dot ${s.open?'':'closed'}"></span>${s.text}`;}
@@ -412,29 +565,43 @@ function tile(key,label,iconId){
   const safe=/^(https:\/\/|viber:\/\/)/.test(href);
   return safe?`<a class="tile" href="${escapeHtml(href)}" target="_blank" rel="noopener">${icon}${escapeHtml(typeof value==='object'?value.label:label)}</a>`:`<button type="button" class="tile" data-pending>${icon}${label}<small>${t().pending}</small></button>`;
 }
-function renderBack(){const c=t(),s=openState(),igorFirst=VARIANT[variant].phone==='igor';const main=igorFirst?[c.igorRole,CONFIG.igor]:[c.bookingRole,CONFIG.booking],second=igorFirst?[c.bookingRole,CONFIG.booking]:[c.igorRole,CONFIG.igor];
-  $('backface').innerHTML=`<div class="top"><span class="brand-plate"><img class="logo" src="assets/mmc-logo.png" alt="MMC" width="400" height="165"></span><button type="button" class="round" data-flip aria-label="${c.back}">${ic('back')}</button></div>
+function renderBack(){
+  const c=t(),s=openState(),booking=[c.bookingRole,CONFIG.booking],igor=[c.igorRole,CONFIG.igor,c.igorDetail];
+  const [main,second]=VARIANT[variant].phone==='igor'?[igor,booking]:[booking,igor];
+  $('backface').innerHTML=`<div class="contact-sheen" aria-hidden="true"></div>
+  <header class="contact-head"><div class="top"><img class="logo" src="assets/mmc-logo.png" alt="MMC" width="400" height="165"><button type="button" class="round" data-flip aria-label="${c.back}">${ic('back')}</button></div>
   ${s.text?`<p class="status"><span class="dot ${s.open?'':'closed'}"></span>${s.text}</p>`:''}
-  <div><p class="kick">${main[0]}</p><a class="bigphone" href="tel:${main[1]}">${fmtPhone(main[1])}</a></div>
-  <a class="btn-red" href="tel:${main[1]}">${ic('phone')}${c.call}</a>
-  <div class="tiles" role="group" aria-label="${c.messages}">${tile('viber','Viber')}${tile('whatsapp','WhatsApp')}${tile('telegram','Telegram')}${tile('instagram','Instagram')}${tile('facebook','Facebook')}${CONFIG.channels.extra?tile('extra',c.extra,'msg'):''}</div>
-  
-  <div class="rows"><button type="button" class="rowlink" data-sheet="route">${ic('pin')}<span class="t">${c.route}<small>${c.routeSub}</small></span>${ic('arr')}</button><a class="rowlink" href="tel:${second[1]}">${ic('phone')}<span class="t">${second[0]}<small>${fmtPhone(second[1])}</small></span>${ic('arr')}</a></div>
-  <button type="button" class="btn-white" data-vcard>${ic('user')}${c.save}</button>
-`}
+  </header>
+  ${phoneContact(...main)}
+  <div class="rows"><button type="button" class="rowlink" data-sheet="route">${ic('pin')}<span class="t">${c.route}<small>${c.routeSub}</small></span>${ic('arr')}</button></div>
+  ${phoneContact(...second)}
+  <div class="contact-actions"><button type="button" class="btn-white" data-sheet="book">${c.book}${ic('up')}</button>
+  <div class="tiles" role="group" aria-label="${c.messages}">${tile('viber','Viber')}${tile('whatsapp','WhatsApp')}${tile('telegram','Telegram')}${tile('instagram','Instagram')}${tile('facebook','Facebook')}${CONFIG.channels.extra?tile('extra',c.extra,'msg'):''}</div></div>`}
 const SHEETS={
-  book(){const c=t();const referral=`<a href="${siteHref('index.html?journey=1#request')}"><span>${c.referral}<small>${c.referralSub}</small></span>${ic('arr')}</a>`;return `<h2 id="sheet-title">${c.bookTitle}</h2><p class="sub">${c.bookSub}</p><div class="list">${DIRS.map(d=>`${d==='pdr'?referral:''}<a href="${siteHref(VARIANT[d].href)}"><span>${c.dirs[d][0]}<small>${c.dirs[d][1]}</small></span>${ic('arr')}</a>`).join('')}</div><p class="note">${ic('clock')}${c.freeNote}</p>`},
-  route(){const c=t(),[la,lo]=CONFIG.geo,today=nowInChisinau().day,row=today===0?2:today===6?1:0;return `<h2 id="sheet-title">${c.route}</h2><p class="sub">${CONFIG.address}</p><div class="hours">${c.hoursRows.map((r,i)=>`<span class="m ${i===row?'today':''}">${r[0]}</span><span class="m ${i===row?'today':''}">${r[1]}</span>`).join('')}</div><p class="label">${c.openIn}</p><div class="list">
+  book(){const c=t();const referral=`<a href="${siteHref('index.html?journey=1#request')}"><span>${c.referral}<small>${c.referralSub}</small></span>${ic('arr')}</a>`;return `<p class="sub">${c.bookSub}</p><div class="list">${DIRS.map(d=>`${d==='pdr'?referral:''}<a href="${siteHref(VARIANT[d].href)}"><span>${c.dirs[d][0]}<small>${c.dirs[d][1]}</small></span>${ic('arr')}</a>`).join('')}</div><p class="note">${ic('clock')}${c.freeNote}</p>`},
+  route(){const c=t(),[la,lo]=CONFIG.geo,today=nowInChisinau().day,row=today===0?2:today===6?1:0;return `<p class="sub">${CONFIG.address}</p><div class="hours">${c.hoursRows.map((r,i)=>`<span class="m ${i===row?'today':''}">${r[0]}</span><span class="m ${i===row?'today':''}">${r[1]}</span>`).join('')}</div><p class="label">${c.openIn}</p><div class="list">
     <a href="https://www.google.com/maps/dir/?api=1&destination=${la}%2C${lo}" target="_blank" rel="noopener"><span class="ic"><span class="ibox">${ic('pin')}</span>Google Maps</span>${ic('ext')}</a>
     <a href="https://waze.com/ul?ll=${la}%2C${lo}&navigate=yes" target="_blank" rel="noopener"><span class="ic"><span class="ibox">${ic('pin')}</span>Waze</span>${ic('ext')}</a>
     <a href="https://maps.apple.com/?daddr=${la},${lo}&q=MMC%20Auto%20Center" target="_blank" rel="noopener"><span class="ic"><span class="ibox">${ic('pin')}</span>${c.appleMaps}</span>${ic('ext')}</a></div>
     <button type="button" class="btn-glass" data-copy="${CONFIG.address}">${c.copyAddr} ${ic('copy')}</button>`},
-  qr(){const c=t(),url=cardUrl();if(!canShareUrl())return `<h2 id="sheet-title">${c.qrTitle}</h2><p class="sub">${c.liveOnly}</p>`;return `<h2 id="sheet-title">${c.qrTitle}</h2><p class="sub">${c.qrSub}</p><div class="qr" id="qr">${qrSvg(url)||c.qrFail}</div><p class="label" style="margin:4px 0 0">${c.qrLink}</p><div class="field">${escapeHtml(url.replace(/^https?:\/\//,''))}</div><button type="button" class="btn-glass" data-copy="${escapeHtml(url)}">${c.copyLink} ${ic('copy')}</button>`},
-  more(){const c=t(),mo=motionOn();return `<h2 id="sheet-title">${c.moreTitle}</h2><p class="label">${c.look}</p><div class="seg" role="group" aria-label="${c.look}"><button type="button" data-theme="dark" aria-pressed="${theme==='dark'}">${c.dark}</button><button type="button" data-theme="light" aria-pressed="${theme==='light'}">${c.light}</button></div>
-    <p class="label">${c.language}</p><div class="seg" style="--n:3" role="group" aria-label="${c.language}">${['ru','ro','en'].map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
-    <div class="toggle-row"><span id="motion-label">${c.motion}</span><button type="button" class="switch" role="switch" aria-checked="${mo}" aria-labelledby="motion-label" data-motion><span class="motion-value">${mo?c.on:c.off}</span><span class="sw" aria-hidden="true"></span></button></div>
-    <p class="brand">${c.brand}<br><span>${c.brandSub}</span><br><span>${c.aiNote}</span></p>
-    <div class="list"><button type="button" data-sheet="qr">${c.qr} ${ic('qr')}</button><button type="button" data-vcard>${c.save} ${ic('user')}</button><button type="button" data-share>${c.share} ${ic('share')}</button><a href="${siteHref('index.html')}">${c.site} ${ic('globe')}</a><button type="button" data-install aria-expanded="false">${c.homeScreen} ${ic('home')}</button><p class="hint" id="install-hint" hidden>${c.homeHint}</p></div>`}
+  qr(){
+    const c=t(),url=cardUrl();
+    if(!canShareUrl())return `<p class="sub">${c.liveOnly}</p>`;
+    return `<p class="sub">${c.qrSub}</p><div class="qr" id="qr">${qrSvg(url)||c.qrFail}</div>
+      <div class="qr-link"><p class="label">${c.qrLink}</p><div class="field">${escapeHtml(url.replace(/^https?:\/\//,''))}</div></div>
+      <button type="button" class="btn-glass" data-copy="${escapeHtml(url)}">${c.copyLink} ${ic('copy')}</button>`;
+  },
+  more(){
+    const c=t(),mo=motionOn();
+    return `<div class="preferences">
+      <div class="pref-row"><p class="label">${c.look}</p><div class="seg" role="group" aria-label="${c.look}"><button type="button" data-theme="dark" aria-pressed="${theme==='dark'}">${c.dark}</button><button type="button" data-theme="light" aria-pressed="${theme==='light'}">${c.light}</button></div></div>
+      <div class="pref-row"><p class="label">${c.language}</p><div class="seg" style="--n:3" role="group" aria-label="${c.language}">${['ru','ro','en'].map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+      <div class="toggle-row"><span id="motion-label">${c.motion}</span><button type="button" class="switch" role="switch" aria-checked="${mo}" aria-labelledby="motion-label" data-motion><span class="motion-value">${mo?c.on:c.off}</span><span class="sw" aria-hidden="true"></span></button></div>
+    </div>
+    <div class="sheet-tools"><button type="button" data-sheet="qr">${c.qr} ${ic('qr')}</button><button type="button" data-vcard>${c.save} ${ic('user')}</button><button type="button" data-share>${c.share} ${ic('share')}</button><a href="${siteHref('index.html')}">${c.site} ${ic('globe')}</a><button type="button" data-install aria-controls="install-hint" aria-expanded="false">${c.homeScreen} ${ic('home')}</button></div>
+    <p class="hint" id="install-hint" hidden>${c.homeHint}</p>
+    <p class="brand">${c.brand}. <span>${c.brandSub} ${c.aiNote}</span></p>`;
+  }
 };
 
 /* ===== QR ===== */
@@ -527,7 +694,7 @@ function setFlip(on,focus=true){
   front.inert=on;
   back.inert=!on;
   $('card').classList.toggle('flipped',on);
-  const focusFace=()=>{if(focus&&flipped===on) (on?back.querySelector('.bigphone'):front.querySelector('[data-flip]'))?.focus({preventScroll:true})};
+  const focusFace=()=>{if(focus&&flipped===on) (on?back.querySelector('[data-call]'):front.querySelector('[data-flip]'))?.focus({preventScroll:true})};
   if(!focus||!motionOn()||departing===arriving){focusFace();return}
   const angle=on?-90:90;
   const timing={duration:360,easing:'cubic-bezier(.16,1,.3,1)'};
@@ -540,13 +707,19 @@ function setFlip(on,focus=true){
   coming.finished.then(focusFace).catch(()=>{});
 }
 let closeTimer;
+const sheetTitles={book:'bookTitle',route:'route',qr:'qrTitle',more:'moreTitle'};
+function renderSheet(name){
+  $('sheet-title').textContent=t()[sheetTitles[name]];
+  $('sheet-close').setAttribute('aria-label',t().close);
+  $('panel').innerHTML=SHEETS[name]();
+}
 function openSheet(name,trigger){
   clearTimeout(closeTimer);
   const dialog=$('sheet'),panel=$('panel');
   if(!dialog.open) lastTrigger=trigger||document.activeElement;
-  panel.innerHTML=`<button type="button" class="x" data-close aria-label="${t().close}">${ic('close')}</button>`+SHEETS[name]();
+  renderSheet(name);
   dialog.dataset.name=name;
-  if(dialog.open) panel.querySelector('[data-close]').focus();
+  if(dialog.open) $('sheet-close').focus();
   else dialog.showModal();
   requestAnimationFrame(()=>requestAnimationFrame(()=>dialog.classList.add('in')));
   panel.scrollTop=0;
@@ -566,7 +739,7 @@ function closeSheet(){
   if(motionOn()) closeTimer=setTimeout(done,420);
   else done();
 }
-function rerender(){applyPrefs();renderFront();renderBack();setFlip(flipped,false);const d=$('sheet');if(d.open){const sc=$('panel').scrollTop;$('panel').innerHTML=`<button type="button" class="x" data-close aria-label="${t().close}">${ic('close')}</button>`+SHEETS[d.dataset.name]();$('panel').scrollTop=sc}}
+function rerender(){applyPrefs();renderFront();renderBack();setFlip(flipped,false);const d=$('sheet');if(d.open){const sc=$('panel').scrollTop;renderSheet(d.dataset.name);$('panel').scrollTop=sc}}
 
 document.addEventListener('click',e=>{
   if(e.defaultPrevented) return;
@@ -578,6 +751,7 @@ document.addEventListener('click',e=>{
   }
   const ds=el.dataset;
   if('flip' in ds){setFlip(!flipped)}
+  else if(ds.call){location.assign('tel:'+ds.call)}
   else if(ds.sheet){openSheet(ds.sheet,el)}
   else if('close' in ds){closeSheet()}
   else if(ds.lang){lang=ds.lang;store.set('lang',lang);const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);rerender();document.querySelector(`#${$('sheet').open?'panel':flipped?'backface':'front'} [data-lang="${lang}"]`)?.focus()}
