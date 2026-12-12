@@ -1,4 +1,4 @@
-const cacheName = 'mmc-card-customer-journey-v4';
+const cacheName = 'mmc-card-customer-journey-v5';
 const scope = new URL(self.registration.scope);
 const cardPage = new URL('index.html', scope);
 const files = [
